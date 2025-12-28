@@ -1,0 +1,9 @@
+# Node
+node_modules/
+dist/
+dist
+dist/*
+.env
+.vercel
+yarn.lock
+yarn-error.log

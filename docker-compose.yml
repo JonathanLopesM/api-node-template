@@ -1,0 +1,9 @@
+services:
+  mongo:
+    image: mongodb/mongodb-atlas-local:latest
+    hostname: mongodb
+    ports:
+      - 27017:27017
+    volumes:
+      - './data/db:/data/db'
+      - './data/configdb:/data/configdb'
