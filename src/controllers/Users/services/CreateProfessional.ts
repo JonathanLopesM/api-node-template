@@ -1,7 +1,46 @@
 import bcrypt from 'bcrypt'
-import User from '../../models/User/Professional'
 import { Request, Response } from 'express'
+import User from '../../../models/User/Professional'
 
+/**
+ * @swagger
+ * /user/professional:
+ *   post:
+ *     summary: Create a professional user
+ *     description: Creates a new professional user account
+ *     tags: [Users]
+ *     security:
+ *       - ApiKeyAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateProfessionalRequest'
+ *     responses:
+ *       201:
+ *         description: Professional created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: O Usuário João criado com sucesso
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export const CreateProfessional = async (req: Request, res: Response) => {
   const {
     name,
@@ -43,7 +82,7 @@ export const CreateProfessional = async (req: Request, res: Response) => {
   const userExists = await User.findOne(
     { email: email },
     { email: true },
-    { autopopulate: false, lean: true }
+    { autopopulate: false, lean: true },
   )
   if (userExists) {
     return res.status(422).json({ message: 'Email já vinculado a uma conta!' })

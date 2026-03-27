@@ -9,3 +9,7 @@ dist/*
 .vercel
 yarn.lock
 yarn-error.log
+
+
+memory-bank
+.clinerules

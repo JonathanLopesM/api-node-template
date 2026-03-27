@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose'
-import { IProfessional } from './User/Professional'
 import { IUnit } from './Unit'
+import { IProfessional } from './User/Professional'
 
 interface IClientData {
   name: string
@@ -27,6 +27,8 @@ export interface IAppointment {
   professional: mongoose.Schema.Types.ObjectId | IProfessional
   cellphone: string
   unit: mongoose.Schema.Types.ObjectId | IUnit
+  status: number
+  totalAmount?: number
 }
 
 interface AppointmentModel extends mongoose.Model<IAppointment> {
@@ -121,6 +123,10 @@ const appointmentSchema = new Schema(
       default: 0,
       enum: Object.values(STATUS),
     },
+    totalAmount: {
+      type: Number,
+      min: 0,
+    },
     confirmed: {
       type: Boolean,
       default: false,
@@ -142,7 +148,7 @@ const appointmentSchema = new Schema(
     },
     timestamps: true,
     minimize: true,
-  }
+  },
 )
 
 appointmentSchema.static('STATUS', STATUS)
@@ -154,5 +160,5 @@ appointmentSchema.index({ token: 1 })
 export default mongoose.model<IAppointment, AppointmentModel>(
   'Appointment',
   appointmentSchema,
-  'appointments'
+  'appointments',
 )

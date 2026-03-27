@@ -28,3 +28,9 @@ Configurando para criar um banco mongodb replica set com semelhança ao Mongo At
 -Cadastro de usuários filhos
 
 TZ=UTC
+
+sempre que inicar o projeto:
+Key Commands
+“follow your custom instructions” - Tells Cline to read Memory Bank and continue where you left off
+“initialize memory bank” - Creates the initial structure for a new project
+“update memory bank” - Triggers a full documentation review and update

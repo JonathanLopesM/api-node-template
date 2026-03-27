@@ -1,13 +1,17 @@
-import express from 'express'
-import cors from 'cors'
-import mongoose from 'mongoose'
-import http from 'http'
 import Agendash from 'agendash'
+import cors from 'cors'
+import express from 'express'
+import rateLimit from 'express-rate-limit'
+import helmet from 'helmet'
+import http from 'http'
+import mongoose from 'mongoose'
+import swaggerUi from 'swagger-ui-express'
 import { agenda } from './config/agenda'
+import { swaggerSpec } from './config/swagger'
 
-import router from './routes'
-import { authenticateApiKey } from './middlewares/AuthenticateApi'
 import { Server } from 'socket.io'
+import { authenticateApiKey } from './middlewares/AuthenticateApi'
+import router from './routes'
 import { setupSocket } from './websocket'
 
 const PORT = process.env.PORT || 3333
@@ -25,6 +29,16 @@ app.use(cors())
 // Painel web do Agenda
 app.use('/dash', Agendash(agenda))
 
+// Swagger UI Documentation
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'Template API - Documentation',
+  }),
+)
+
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
@@ -34,12 +48,15 @@ app.use((req, res, next) => {
   next()
 })
 
+app.use(helmet())
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }))
+
 // Conectar ao MongoDB
 mongoose
   .connect(MONGO_URL)
   .then(async () => {
     server.listen(PORT, () =>
-      console.info(`Server is running! On port: ${PORT}`)
+      console.info(`Server is running! On port: ${PORT}`),
     )
   })
   .catch((error) => {

@@ -1,11 +1,62 @@
-import { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
-import User from '../../models/User/Professional'
-import { createSubscriptionLink } from '../Shared/modules/payment'
-import Tenant from '../../models/Tenant'
-import Unit from '../../models/Unit'
+import { NextFunction, Request, Response } from 'express'
+import mongoose from 'mongoose'
+import Tenant from '../../../models/Tenant'
+import User from '../../../models/User/Professional'
+import { createSubscriptionLink } from '../../Shared/modules/payment'
 
-export const CreateUser = async (req: Request, res: Response) => {
+interface SessionWithCallbacks extends mongoose.ClientSession {
+  _onCommitted: Array<() => Promise<void>>
+  addOnCommitted: (fn: () => Promise<void>) => void
+}
+
+/**
+ * @swagger
+ * /users:
+ *   post:
+ *     summary: Create a new user
+ *     description: Creates a new user account with payment subscription
+ *     tags: [Users]
+ *     security:
+ *       - ApiKeyAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateUserRequest'
+ *     responses:
+ *       201:
+ *         description: User created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Usuário João criado com sucesso, acesse a plataforma
+ *                 paymentData:
+ *                   $ref: '#/components/schemas/Payment'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+export const CreateUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  session?: SessionWithCallbacks,
+) => {
   let {
     email,
     name,
@@ -60,10 +111,12 @@ export const CreateUser = async (req: Request, res: Response) => {
     units: [],
   })
 
-  await user.save()
+  await user.save({ session })
+
   const tenantUser = `${user.tenantId}_${planId}_${user._id}`
   const data = await createSubscriptionLink(planId, tenantUser, user.email)
   const { payment_url, status, expire_at, created_at, custom_id, charge } = data
+
   await Tenant.updateOne(
     { tenantId: user.tenantId },
     {
@@ -78,8 +131,8 @@ export const CreateUser = async (req: Request, res: Response) => {
         },
         planIdActive: planId,
       },
-    }
-  )
+    },
+  ).session(session || null)
 
   res.status(201).json({
     message: `Usuário ${name} criado com sucesso, acesse a plataforma`,
